@@ -532,7 +532,12 @@ function go(hash) { if (location.hash.slice(1) !== hash) location.hash = hash; e
 const narrow = () => matchMedia("(max-width: 1100px)").matches;
 document.querySelectorAll("nav button[data-view]").forEach((b) => b.onclick = () => go(b.dataset.view));
 const HOME = STATIC ? "replay" : "live";
-if (STATIC) document.querySelector('nav button[data-view="live"]').remove();
+if (STATIC) {
+  document.querySelector('nav button[data-view="live"]').remove();
+  const brand = document.querySelector(".brand"), home = document.createElement("a");   // the static site has a homepage one level up
+  home.href = "../"; home.title = "Home"; home.style.cssText = "color:inherit;text-decoration:none;display:flex;align-items:center;gap:10px";
+  home.append(...brand.childNodes); brand.append(home);
+}
 let currentView = HOME;
 function show(view, autoload = true) {
   currentView = view;

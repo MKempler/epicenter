@@ -3,8 +3,10 @@
     python scripts/build_static.py              # writes site/
     python -m http.server -d site 8000          # http://127.0.0.1:8000
 
-Every JSON response the replay and evidence views read is written to a file
-under site/api/, using the API's own handlers on the committed records under
+site/index.html is the homepage (static/home.html), with its results filled in
+from the same recorded runs the Evidence view shows. The console is served at
+site/replay/. Every JSON response the replay and evidence views read is
+written to a file under site/replay/api/, using the API's own handlers on the committed records under
 runs/, so the static site shows exactly what the server would. The console
 is marked static, which hides the live lab and the user study (both need a
 server) and makes it read those files instead of calling /api/.
@@ -16,6 +18,7 @@ separate <case>.answer.json that the console fetches only on Reveal.
 import argparse
 import json
 import os
+import re
 import shutil
 import sys
 import tempfile
@@ -26,6 +29,9 @@ sys.path.insert(0, str(ROOT))
 
 ANCHORS = {"": "inject", "detector": "detector", "detector+logs": "detector-logs"}
 STATIC_MARK = '<meta name="epicenter-static" content="1">'
+# The homepage shows the full agent on each suite: RE1 has metrics only, RE2 and RE3 add logs and traces.
+HOME_RANKERS = [("Spark agent", {"RE1": "spark-agent", "RE2": "spark-agent-all", "RE3": "spark-agent-all"}),
+                ("N-Sigma", "nsigma"), ("No-AI control", "no-ai")]
 
 
 def write(path: Path, data) -> None:
@@ -42,7 +48,8 @@ def build(out: Path) -> dict:
 
         if out.exists():
             shutil.rmtree(out)
-        api_dir = out / "api"
+        console = out / "replay"
+        api_dir = console / "api"
         counts = {"results": 0, "replays": 0}
         for suite in api.SUITES:
             for anchor, name in ANCHORS.items():
@@ -63,9 +70,39 @@ def build(out: Path) -> dict:
     html = (ROOT / "static" / "console.html").read_text()
     if "<head>" not in html:
         raise SystemExit("console.html has no <head> to mark as static")
-    (out / "index.html").write_text(html.replace("<head>", f"<head>\n{STATIC_MARK}", 1))
+    (console / "index.html").write_text(html.replace("<head>", f"<head>\n{STATIC_MARK}", 1))
+    (out / "index.html").write_text(home(api_dir / "results"))
+    shutil.copy(ROOT / "media" / "hero.jpg", out / "hero.jpg")
     (out / ".nojekyll").write_text("")      # GitHub Pages: serve files as they are
     return counts
+
+
+def home(results_dir: Path) -> str:
+    """The homepage, with top-1 accuracy per suite read from the result files just written."""
+    html = (ROOT / "static" / "home.html").read_text()
+    blocks, total = [], 0
+    for suite in ("RE1", "RE2", "RE3"):
+        runs = {r["ranker"]: r for r in json.loads((results_dir / f"{suite}-inject.json").read_text())["rankers"]}
+        rows, cases = [], None
+        for i, (label, ranker) in enumerate(HOME_RANKERS):
+            run = runs[ranker[suite] if isinstance(ranker, dict) else ranker]
+            cases = cases or run["cases"]
+            if run["cases"] != cases:
+                raise SystemExit(f"{suite}: homepage rows were scored on different case counts")
+            pct = 100 * run["ac1"]
+            rows.append(f'<div class="bar{" us" if i == 0 else ""}"><span class="who">{label}</span>'
+                        f'<span class="track"><i style="width:{pct:.1f}%"></i></span><span class="v">{pct:.1f}%</span></div>')
+        total += cases
+        blocks.append(f'      <div class="suite"><header><b>{suite}</b><span>{cases} outages</span></header>\n        '
+                      + "\n        ".join(rows) + "\n      </div>")
+    for mark, value in (("<!--RESULTS-->", "\n".join(blocks)),):
+        if mark not in html:
+            raise SystemExit(f"home.html has no {mark}")
+        html = html.replace(mark, value)
+    html, n = re.subn(r"<!--CASES-->\d+<!--/CASES-->", str(total), html)
+    if n != 1:
+        raise SystemExit("home.html has no case count to fill")
+    return html
 
 
 def main():
