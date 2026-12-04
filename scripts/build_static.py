@@ -108,12 +108,22 @@ def home(results_dir: Path) -> str:
             if run["cases"] != cases:
                 raise SystemExit(f"{suite}: homepage rows were scored on different case counts")
             pct = 100 * run["ac1"]
+            lo, hi = (100 * x for x in run["ci95"]["ac1"])  # the bootstrap interval the Evidence page shows
             rows.append(f'<div class="bar{" us" if i == 0 else ""}"><span class="who">{label}</span>'
-                        f'<span class="track"><i style="width:{pct:.1f}%"></i></span><span class="v">{pct:.1f}%</span></div>')
+                        f'<span class="track"><i style="width:{pct:.1f}%"></i></span><span class="v">{pct:.1f}%</span>'
+                        f'<span class="ci">95% CI {lo:.1f}-{hi:.1f}</span></div>')
         total += cases
         blocks.append(f'      <div class="suite"><header><b>{suite}</b><span>{cases} outages</span></header>\n        '
                       + "\n        ".join(rows) + "\n      </div>")
-    for mark, value in (("<!--RESULTS-->", "\n".join(blocks)), ("/*MASTHEAD*/", css), ("<!--MASTHEAD-->", markup)):
+    e2e, baro = [], []
+    for suite in ("RE1", "RE2", "RE3"):
+        # end to end: Epicenter's own detector (metrics + logs) picks the window, no fault time given
+        run = {r["ranker"]: r for r in json.loads((results_dir / f"{suite}-detector-logs.json").read_text())["rankers"]}["spark-agent-all"]
+        lo, hi = (100 * x for x in run["ci95"]["ac1"])
+        e2e.append(f"<span class=\"nw\">{suite} {100 * run['ac1']:.1f}% ({lo:.1f}-{hi:.1f})</span>")
+        baro.append(100 * {r["ranker"]: r for r in json.loads((results_dir / f"{suite}-inject.json").read_text())["rankers"]}["baro"]["ac1"])
+    for mark, value in (("<!--RESULTS-->", "\n".join(blocks)), ("<!--E2E-->", ", ".join(e2e)),
+                        ("<!--BARO-->", f"{round(min(baro))}-{round(max(baro))}%"), ("/*MASTHEAD*/", css), ("<!--MASTHEAD-->", markup)):
         if mark not in html:
             raise SystemExit(f"home.html has no {mark}")
         html = html.replace(mark, value)
