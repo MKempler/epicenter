@@ -10,6 +10,7 @@
   var h = location.hash.slice(1);
   if (/^(replay|evidence)(\/|$)/.test(h)) location.replace("replay/#" + h);
   else if (/^live(\/|$)/.test(h)) location.replace("replay/#replay");
+  try { var t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}   /* the console's key */
 })();
 </script>
 <meta name="description" content="Epicenter watches microservice telemetry, notices when something breaks, and has an AI agent investigate. It returns the five most likely root causes, each backed by evidence a checker has verified.">
@@ -35,12 +36,18 @@
   --mono: "IBM Plex Mono", ui-monospace, monospace;
 }
 @media (prefers-color-scheme: light) {
-  :root {
+  :root:not([data-theme="dark"]) {
     --surface: #f3f1ec; --raised: #fbfaf7; --sunken: #ebe8e1;
     --rule: #d6d2c9; --rule-strong: #b9b4a9;
     --ink: #161616; --ink-2: #4f4c46; --ink-3: #85817a;
     --signal: #d9480f; --signal-wash: rgba(217, 72, 15, 0.08);
   }
+}
+:root[data-theme="light"] {
+  --surface: #f3f1ec; --raised: #fbfaf7; --sunken: #ebe8e1;
+  --rule: #d6d2c9; --rule-strong: #b9b4a9;
+  --ink: #161616; --ink-2: #4f4c46; --ink-3: #85817a;
+  --signal: #d9480f; --signal-wash: rgba(217, 72, 15, 0.08);
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; background: var(--surface); color: var(--ink); }
@@ -50,15 +57,7 @@ a { color: inherit; }
 .label { font: 600 11px/1 var(--cond); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3); }
 .wrap { max-width: 1120px; margin: 0 auto; }
 
-/* masthead */
-.mast { display: flex; align-items: stretch; border-bottom: 1px solid var(--rule); height: 48px; }
-.brand { display: flex; align-items: center; gap: 10px; padding: 0 20px; border-right: 1px solid var(--rule); text-decoration: none; }
-.brand b { font: 700 15px/1 var(--cond); letter-spacing: 0.1em; text-transform: uppercase; }
-.brand i { width: 7px; height: 7px; background: var(--signal); display: inline-block; }
-.mast nav { display: flex; margin-left: auto; }
-.mast nav a { display: flex; align-items: center; padding: 0 14px; border-left: 1px solid var(--rule); text-decoration: none;
-              font: 600 12px/1 var(--cond); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3); }
-.mast nav a:hover { color: var(--ink); }
+/*MASTHEAD*/  /* the console's header block, filled in by build_static.py */
 
 section { border-bottom: 1px solid var(--rule); padding: 36px 20px; }
 h2 { margin: 0 0 18px; }
@@ -109,10 +108,6 @@ footer { display: flex; flex-wrap: wrap; gap: 6px 22px; padding: 22px 20px 40px;
 footer a { font: 600 12px/1 var(--cond); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3); text-decoration: none; padding: 6px 0; }
 footer a:hover { color: var(--ink); }
 
-@media (max-width: 520px) {
-  .mast nav a { padding: 0 10px; }
-  .brand { padding: 0 14px; }
-}
 @media (min-width: 900px) {
   section { padding: 56px 40px; }
   footer { padding: 26px 40px 48px; }
@@ -130,14 +125,7 @@ footer a:hover { color: var(--ink); }
 </style>
 </head>
 <body>
-<header class="mast">
-  <a class="brand" href="./"><i></i><b>Epicenter</b></a>
-  <nav aria-label="site">
-    <a href="replay/#evidence">Evidence</a>
-    <a href="https://github.com/MKempler/epicenter">GitHub</a>
-    <a href="https://huggingface.co/maxkempler/epicenter-glimmer-30b-rca-lora">Model</a>
-  </nav>
-</header>
+<!--MASTHEAD-->
 
 <main class="wrap">
   <section class="hero">
@@ -186,5 +174,13 @@ footer a:hover { color: var(--ink); }
   <a href="replay/#evidence">Evidence</a>
   <a href="https://github.com/phamquiluan/RCAEval">RCAEval benchmark</a>
 </footer>
+<script>
+document.getElementById("theme").onclick = function () {
+  var root = document.documentElement, dark = matchMedia("(prefers-color-scheme: dark)").matches;
+  var now = root.dataset.theme || (dark ? "dark" : "light");
+  root.dataset.theme = now === "dark" ? "light" : "dark";
+  try { localStorage.setItem("theme", root.dataset.theme); } catch (e) {}
+};
+</script>
 </body>
 </html>

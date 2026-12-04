@@ -47,20 +47,38 @@ button, select, input, textarea { font: inherit; color: inherit; }
 .mono { font-family: var(--mono); font-size: 12px; }
 .num { font-variant-numeric: tabular-nums; }
 
-/* masthead */
+/* masthead:start  The site's one header. build_static.py copies this block and the header markup into the homepage. */
 .mast { display: grid; grid-template-columns: auto 1fr auto; align-items: stretch; border-bottom: 1px solid var(--rule); height: 48px; }
-.brand { display: flex; align-items: center; gap: 10px; padding: 0 20px; border-right: 1px solid var(--rule); }
+.brand { display: flex; align-items: center; gap: 10px; padding: 0 20px; border-right: 1px solid var(--rule); color: inherit; text-decoration: none; }
 .brand b { font: 700 15px/1 var(--cond); letter-spacing: 0.1em; text-transform: uppercase; }
 .brand i { width: 7px; height: 7px; background: var(--ink-3); display: inline-block; }
 .brand i.live { background: var(--signal); }
 .statusline { display: flex; align-items: center; gap: 22px; padding: 0 20px; overflow: hidden; white-space: nowrap; }
 .statusline span { font: 500 11px var(--mono); color: var(--ink-2); }
 .statusline span em { font-style: normal; color: var(--ink-3); margin-right: 6px; }
-nav { display: flex; }
-nav button { background: none; border: 0; border-left: 1px solid var(--rule); padding: 0 18px; cursor: pointer;
-             font: 600 12px/1 var(--cond); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3); }
-nav button[aria-current="page"] { color: var(--ink); box-shadow: inset 0 -2px 0 var(--ink); }
-nav button.theme { width: 48px; padding: 0; }
+.mast nav { display: flex; justify-content: flex-end; min-width: 0; }
+.mast nav a, .mast nav button { display: flex; align-items: center; justify-content: center; background: none; border: 0; border-left: 1px solid var(--rule);
+  padding: 0 18px; margin: 0; cursor: pointer; text-decoration: none; white-space: nowrap;
+  font: 600 12px/1 var(--cond); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3); }
+.mast nav a:hover, .mast nav button:hover { color: var(--ink); }
+.mast nav [aria-current="page"] { color: var(--ink); box-shadow: inset 0 -2px 0 var(--ink); }
+.mast nav .theme { width: 48px; padding: 0; }
+.mast nav .ico { display: none; }
+.mast nav .ico svg { width: 16px; height: 16px; fill: currentColor; }
+@media (max-width: 1100px) {
+  .mast { grid-template-columns: auto 1fr; }
+  .statusline { display: none; }
+}
+@media (max-width: 700px) {
+  /* five items and the toggle share a 390 px row: GitHub and Model become icons */
+  .brand { padding: 0 12px; gap: 8px; }
+  .brand b { font-size: 13px; }
+  .mast nav a, .mast nav button { padding: 0 10px; font-size: 11px; letter-spacing: 0.04em; }
+  .mast nav .theme, .mast nav .out { width: 40px; padding: 0; }
+  .mast nav .out .txt { display: none; }
+  .mast nav .out .ico { display: flex; }
+}
+/* masthead:end */
 
 .view { display: none; }
 .view.on { display: block; }
@@ -252,12 +270,6 @@ table.dtable td:first-child { white-space: nowrap; overflow-wrap: normal; }   /*
 .dtable .num { text-align: right; }
 .dtable-note { margin: 0; padding: 12px 18px 4px; font-size: 12px; color: var(--ink-3); }
 @media (max-width: 700px) {
-  /* the masthead's tabs share the row, so brand, three views and the theme toggle fit a 360 px phone */
-  .brand { padding: 0 12px; gap: 8px; }
-  .brand b { font-size: 13px; }
-  nav { min-width: 0; justify-content: flex-end; }
-  nav button { padding: 0 10px; font-size: 11px; letter-spacing: 0.04em; }
-  nav button.theme { width: 40px; }
   .evidence { padding: 20px 16px 48px; overflow-wrap: anywhere; }
   .evidence h1 { font-size: 24px; }
   /* phones keep method, top-1, top-3 and failures; bars, intervals and Avg@5 stay on wider screens */
@@ -297,21 +309,21 @@ table.dtable td:first-child { white-space: nowrap; overflow-wrap: normal; }   /*
   .frame { grid-template-columns: 1fr; }
   #view-replay .col.scroll { max-height: 48vh !important; }   /* keep the player within reach below the list */
   .col { border-right: 0; border-bottom: 1px solid var(--rule); }
-  .statusline { display: none; }
-  .mast { grid-template-columns: auto 1fr; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 </style>
 </head>
 <body>
 <header class="mast">
-  <div class="brand"><i id="beacon"></i><b>Epicenter</b></div>
+  <a class="brand" href="../" title="Home"><i id="beacon"></i><b>Epicenter</b></a>
   <div class="statusline" id="statusline" aria-label="system status"></div>
-  <nav aria-label="views">
-    <button data-view="live" aria-current="page">Live</button>
-    <button data-view="replay">Replay</button>
-    <button data-view="evidence">Evidence</button>
-    <button class="theme" id="theme" aria-label="switch light or dark">◐</button>
+  <nav aria-label="site">
+    <a data-view="live" href="#live" aria-current="page">Live</a>
+    <a data-view="replay" href="#replay">Replay</a>
+    <a data-view="evidence" href="#evidence">Evidence</a>
+    <a class="out" href="https://github.com/MKempler/epicenter" aria-label="GitHub"><span class="txt">GitHub</span><span class="ico"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></span></a>
+    <a class="out" href="https://huggingface.co/maxkempler/epicenter-glimmer-30b-rca-lora" aria-label="Model"><span class="txt">Model</span><span class="ico"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 .5 14.5 4v8L8 15.5 1.5 12V4L8 .5Zm0 1.7L3.7 4.5 8 6.8l4.3-2.3L8 2.2ZM3 5.8v5.3l4.25 2.3V8.1L3 5.8Zm10 0L8.75 8.1v5.3L13 11.1V5.8Z"/></svg></span></a>
+    <button class="theme" id="theme" type="button" aria-label="switch light or dark">◐</button>
   </nav>
 </header>
 
@@ -530,14 +542,9 @@ try { const t = localStorage.getItem("theme"); if (t) document.documentElement.d
 /* Every navigation goes through the URL, so Back, refresh and shared links all land where you were. */
 function go(hash) { if (location.hash.slice(1) !== hash) location.hash = hash; else route(); }
 const narrow = () => matchMedia("(max-width: 1100px)").matches;
-document.querySelectorAll("nav button[data-view]").forEach((b) => b.onclick = () => go(b.dataset.view));
+document.querySelectorAll(".mast nav a[data-view]").forEach((b) => b.onclick = (e) => { e.preventDefault(); go(b.dataset.view); });
 const HOME = STATIC ? "replay" : "live";
-if (STATIC) {
-  document.querySelector('nav button[data-view="live"]').remove();
-  const brand = document.querySelector(".brand"), home = document.createElement("a");   // the static site has a homepage one level up
-  home.href = "../"; home.title = "Home"; home.style.cssText = "color:inherit;text-decoration:none;display:flex;align-items:center;gap:10px";
-  home.append(...brand.childNodes); brand.append(home);
-}
+if (STATIC) document.querySelector('.mast nav a[data-view="live"]').remove();
 let currentView = HOME;
 function show(view, autoload = true) {
   currentView = view;
@@ -545,8 +552,7 @@ function show(view, autoload = true) {
   if (view === "live") showModel(live.incident?.model);
   else if (view === "replay") replay.bundle ? replayStatus(replay.bundle) : setStatus([["REPLAYS", "468 held-out benchmark outages"], ["MODEL", HOSTED]]);
   else if (view === "evidence") setStatus([["EVIDENCE", "468 held-out RCAEval outages"], ["MODELS", "Muse Spark · Spark Open · Glimmer 30B"]]);
-  document.querySelectorAll("nav button[data-view]").forEach((b) => b.toggleAttribute("aria-current", b.dataset.view === view));
-  document.querySelectorAll("nav button[data-view][aria-current]").forEach((b) => b.setAttribute("aria-current", "page"));
+  document.querySelectorAll(".mast nav a[data-view]").forEach((b) => b.dataset.view === view ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"));
   document.querySelectorAll(".view").forEach((v) => v.classList.toggle("on", v.id === `view-${view}`));
   if (view === "evidence" && !$("#evidence-body").childElementCount) renderEvidence();
   if (view === "replay" && autoload && !replay.index) loadSuite("RE1");

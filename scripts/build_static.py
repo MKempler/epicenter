@@ -4,7 +4,9 @@
     python -m http.server -d site 8000          # http://127.0.0.1:8000
 
 site/index.html is the homepage (static/home.html), with its results filled in
-from the same recorded runs the Evidence view shows. The console is served at
+from the same recorded runs the Evidence view shows, and its header copied
+from the console's (the CSS between the masthead markers and the
+<header class="mast"> markup), so the two pages share one header. The console is served at
 site/replay/. Every JSON response the replay and evidence views read is
 written to a file under site/replay/api/, using the API's own handlers on the committed records under
 runs/, so the static site shows exactly what the server would. The console
@@ -77,9 +79,25 @@ def build(out: Path) -> dict:
     return counts
 
 
+def masthead() -> tuple[str, str]:
+    """The console's header, CSS and markup, adapted to sit one level up: no Live tab, no current tab,
+    and its view links point into the console."""
+    console = (ROOT / "static" / "console.html").read_text()
+    css = re.search(r"/\* masthead:start.*?/\* masthead:end \*/", console, re.S)
+    markup = re.search(r'<header class="mast">.*?</header>', console, re.S)
+    if not (css and markup):
+        raise SystemExit("console.html has no masthead block to share")
+    markup, n = re.subn(r'\n\s*<a data-view="live"[^>]*>Live</a>', "", markup.group(0))
+    markup = markup.replace(' aria-current="page"', "").replace('href="#', 'href="replay/#').replace('href="../"', 'href="./"')
+    if n != 1 or 'href="replay/#replay"' not in markup or 'href="replay/#evidence"' not in markup:
+        raise SystemExit("console masthead changed shape; update masthead() in build_static.py")
+    return css.group(0), markup
+
+
 def home(results_dir: Path) -> str:
     """The homepage, with top-1 accuracy per suite read from the result files just written."""
     html = (ROOT / "static" / "home.html").read_text()
+    css, markup = masthead()
     blocks, total = [], 0
     for suite in ("RE1", "RE2", "RE3"):
         runs = {r["ranker"]: r for r in json.loads((results_dir / f"{suite}-inject.json").read_text())["rankers"]}
@@ -95,7 +113,7 @@ def home(results_dir: Path) -> str:
         total += cases
         blocks.append(f'      <div class="suite"><header><b>{suite}</b><span>{cases} outages</span></header>\n        '
                       + "\n        ".join(rows) + "\n      </div>")
-    for mark, value in (("<!--RESULTS-->", "\n".join(blocks)),):
+    for mark, value in (("<!--RESULTS-->", "\n".join(blocks)), ("/*MASTHEAD*/", css), ("<!--MASTHEAD-->", markup)):
         if mark not in html:
             raise SystemExit(f"home.html has no {mark}")
         html = html.replace(mark, value)
