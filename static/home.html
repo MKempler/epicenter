@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Epicenter</title>
+<script>
+/* Links shared before the homepage existed pointed at the console here, e.g. /#replay/RE2/<case>/play. */
+(function () {
+  var h = location.hash.slice(1);
+  if (/^(replay|evidence)(\/|$)/.test(h)) location.replace("replay/#" + h);
+  else if (/^live(\/|$)/.test(h)) location.replace("replay/#replay");
+})();
+</script>
+<meta name="description" content="Epicenter watches microservice telemetry, notices when something breaks, and has an AI agent investigate. It returns the five most likely root causes, each backed by evidence a checker has verified.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://epicenter.watch/">
+<meta property="og:title" content="Epicenter: root causes for outages, backed by verified evidence">
+<meta property="og:description" content="Replay 468 real benchmark outages exactly as the agent investigated them, and see how it scores against published methods.">
+<meta property="og:image" content="https://epicenter.watch/hero.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27%3E%3Crect x=%274%27 y=%274%27 width=%278%27 height=%278%27 fill=%27%23e5531a%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* The console's tokens, so the two pages read as one instrument. */
+:root {
+  --surface: #0e0f10; --raised: #141517; --sunken: #0b0c0d;
+  --rule: #26282b; --rule-strong: #3a3d41;
+  --ink: #e9e6e0; --ink-2: #a5a19a; --ink-3: #6f6c66;
+  --signal: #ff5a1f; --signal-wash: rgba(255, 90, 31, 0.09);
+  --sans: "IBM Plex Sans", system-ui, sans-serif;
+  --cond: "IBM Plex Sans Condensed", "IBM Plex Sans", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+@media (prefers-color-scheme: light) {
+  :root {
+    --surface: #f3f1ec; --raised: #fbfaf7; --sunken: #ebe8e1;
+    --rule: #d6d2c9; --rule-strong: #b9b4a9;
+    --ink: #161616; --ink-2: #4f4c46; --ink-3: #85817a;
+    --signal: #d9480f; --signal-wash: rgba(217, 72, 15, 0.08);
+  }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--surface); color: var(--ink); }
+body { font: 16px/1.55 var(--sans); -webkit-font-smoothing: antialiased; }
+a { color: inherit; }
+:focus-visible { outline: 1px solid var(--ink); outline-offset: 2px; }
+.label { font: 600 11px/1 var(--cond); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3); }
+.wrap { max-width: 1120px; margin: 0 auto; }
+
+/* masthead */
+.mast { display: flex; align-items: stretch; border-bottom: 1px solid var(--rule); height: 48px; }
+.brand { display: flex; align-items: center; gap: 10px; padding: 0 20px; border-right: 1px solid var(--rule); text-decoration: none; }
+.brand b { font: 700 15px/1 var(--cond); letter-spacing: 0.1em; text-transform: uppercase; }
+.brand i { width: 7px; height: 7px; background: var(--signal); display: inline-block; }
+.mast nav { display: flex; margin-left: auto; }
+.mast nav a { display: flex; align-items: center; padding: 0 14px; border-left: 1px solid var(--rule); text-decoration: none;
+              font: 600 12px/1 var(--cond); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3); }
+.mast nav a:hover { color: var(--ink); }
+
+section { border-bottom: 1px solid var(--rule); padding: 36px 20px; }
+h2 { margin: 0 0 18px; }
+
+/* hero */
+.hero { display: grid; gap: 28px; padding-top: 40px; }
+.hero h1 { margin: 0; font: 600 30px/1.15 var(--cond); letter-spacing: -0.005em; }
+.hero h1 em { font-style: normal; color: var(--signal); }
+.hero p.sub { margin: 14px 0 0; color: var(--ink-2); }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 22px; text-decoration: none;
+       font: 600 14px/1 var(--cond); letter-spacing: 0.08em; text-transform: uppercase; border: 1px solid var(--rule-strong); }
+.btn.go { background: var(--signal); border-color: var(--signal); color: #fff; }
+.btn.go:hover { filter: brightness(1.08); }
+.btn:not(.go):hover { border-color: var(--ink); }
+.poster { display: block; position: relative; border: 1px solid var(--rule); }
+.poster img { display: block; width: 100%; height: auto; }
+.poster span { position: absolute; left: 0; bottom: 0; background: var(--surface); border-top: 1px solid var(--rule); border-right: 1px solid var(--rule);
+               padding: 8px 12px; font: 600 11px/1 var(--cond); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink); }
+.poster span::before { content: ""; display: inline-block; width: 0; height: 0; margin-right: 8px; vertical-align: -1px;
+                       border-left: 8px solid var(--signal); border-top: 5px solid transparent; border-bottom: 5px solid transparent; }
+
+/* results */
+.lede { margin: 0 0 22px; color: var(--ink-2); max-width: 62ch; }
+.suites { display: grid; gap: 0; border-top: 1px solid var(--rule); }
+.suite { border-bottom: 1px solid var(--rule); padding: 16px 0; }
+.suite header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10px; }
+.suite header b { font: 600 15px/1 var(--cond); letter-spacing: 0.04em; }
+.suite header span { font: 400 12px var(--mono); color: var(--ink-3); }
+.bar { display: grid; grid-template-columns: 104px 1fr 54px; align-items: center; gap: 10px; height: 26px; }
+.bar .who { font: 500 13px/1 var(--cond); color: var(--ink-2); }
+.bar .track { height: 8px; background: var(--sunken); position: relative; }
+.bar .track i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--ink-3); }
+.bar .v { font: 500 13px var(--mono); text-align: right; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.bar.us .who, .bar.us .v { color: var(--ink); }
+.bar.us .track i { background: var(--signal); }
+.more { margin: 18px 0 0; font-size: 14px; color: var(--ink-2); }
+
+/* how it works */
+.steps { list-style: none; margin: 0; padding: 0; display: grid; border-top: 1px solid var(--rule); }
+.steps li { border-bottom: 1px solid var(--rule); padding: 16px 0; display: grid; grid-template-columns: 40px 1fr; }
+.steps li .n { font: 600 26px/1 var(--cond); color: var(--ink-3); }
+.steps li b { display: block; font: 600 15px/1.2 var(--cond); letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 4px; }
+.steps li p { margin: 0; color: var(--ink-2); font-size: 15px; }
+
+.weights p { margin: 0; color: var(--ink-2); max-width: 70ch; }
+footer { display: flex; flex-wrap: wrap; gap: 6px 22px; padding: 22px 20px 40px; }
+footer a { font: 600 12px/1 var(--cond); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3); text-decoration: none; padding: 6px 0; }
+footer a:hover { color: var(--ink); }
+
+@media (max-width: 520px) {
+  .mast nav a { padding: 0 10px; }
+  .brand { padding: 0 14px; }
+}
+@media (min-width: 900px) {
+  section { padding: 56px 40px; }
+  footer { padding: 26px 40px 48px; }
+  .hero { grid-template-columns: 1fr 1.05fr; align-items: center; gap: 48px; padding-top: 64px; padding-bottom: 64px; }
+  .hero h1 { font-size: 40px; }
+  .suites { grid-template-columns: repeat(3, 1fr); border-top: 0; }
+  .suite { border: 1px solid var(--rule); border-left: 0; padding: 18px 20px; }
+  .suite:first-child { border-left: 1px solid var(--rule); }
+  .steps { grid-template-columns: repeat(4, 1fr); border-top: 0; }
+  .steps li { grid-template-columns: 1fr; border: 1px solid var(--rule); border-left: 0; padding: 20px; }
+  .steps li:first-child { border-left: 1px solid var(--rule); }
+  .steps li .n { margin-bottom: 14px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<header class="mast">
+  <a class="brand" href="./"><i></i><b>Epicenter</b></a>
+  <nav aria-label="site">
+    <a href="replay/#evidence">Evidence</a>
+    <a href="https://github.com/MKempler/epicenter">GitHub</a>
+    <a href="https://huggingface.co/maxkempler/epicenter-glimmer-30b-rca-lora">Model</a>
+  </nav>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <div>
+      <h1>Epicenter watches microservice telemetry, notices when something breaks, and has an AI agent investigate. It returns the <em>five most likely root causes</em>, each backed by evidence a checker has verified.</h1>
+      <p class="sub">Replay <!--CASES-->468<!--/CASES--> real benchmark outages exactly as the agent investigated them.</p>
+      <div class="actions">
+        <a class="btn go" href="replay/">Replay an outage</a>
+        <a class="btn" href="https://youtu.be/3jAsTLdBPuw">Watch the 3-minute demo</a>
+      </div>
+    </div>
+    <a class="poster" href="https://youtu.be/3jAsTLdBPuw" aria-label="Watch the 3-minute demo on YouTube">
+      <img src="hero.jpg" width="1800" height="1125" alt="The Epicenter replay console during an investigation: telemetry strips, the agent's log and the ranked verdict.">
+      <span>3-minute demo</span>
+    </a>
+  </section>
+
+  <section>
+    <h2 class="label">Results at a glance</h2>
+    <p class="lede">Top-1 accuracy: how often the true root cause is ranked first, on held-out outages from the RCAEval benchmark. Every method runs on the same cases.</p>
+    <div class="suites">
+<!--RESULTS-->
+    </div>
+    <p class="more">Full table with confidence intervals and every other method: <a href="replay/#evidence">Evidence</a>.</p>
+  </section>
+
+  <section>
+    <h2 class="label">How it works</h2>
+    <ol class="steps">
+      <li><span class="n">1</span><div><b>Detect</b><p>Classical detectors flag when telemetry leaves its normal range.</p></div></li>
+      <li><span class="n">2</span><div><b>Investigate</b><p>A Muse Spark agent queries metrics, logs, traces and the call graph.</p></div></li>
+      <li><span class="n">3</span><div><b>Verify</b><p>A deterministic checker rejects any cause whose cited evidence does not hold.</p></div></li>
+      <li><span class="n">4</span><div><b>Hand off</b><p>It drafts a ticket note and a customer update, every sentence cited.</p></div></li>
+    </ol>
+  </section>
+
+  <section class="weights">
+    <h2 class="label">Open weights</h2>
+    <p>The same agent also runs on Glimmer 30B, Meta's open-weight model, fine-tuned with a LoRA adapter. It is small enough to serve on a single GPU, so a team could keep its telemetry on hardware it controls; for these runs it was served on a rented GPU. <a href="https://huggingface.co/maxkempler/epicenter-glimmer-30b-rca-lora">The adapter is on Hugging Face.</a></p>
+  </section>
+</main>
+
+<footer class="wrap">
+  <a href="https://github.com/MKempler/epicenter">GitHub</a>
+  <a href="https://huggingface.co/maxkempler/epicenter-glimmer-30b-rca-lora">Hugging Face LoRA</a>
+  <a href="replay/#evidence">Evidence</a>
+  <a href="https://github.com/phamquiluan/RCAEval">RCAEval benchmark</a>
+</footer>
+</body>
+</html>

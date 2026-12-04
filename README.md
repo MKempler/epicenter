@@ -1,15 +1,15 @@
 # Epicenter
 
-<p align="center"><a href="https://epicenter.watch"><img src="media/hero.jpg" alt="The Epicenter console replaying a recorded outage: the library of held-out outages on the left, the metrics that moved around the alarm line in the middle, and the agent's flight log of tool calls with its verified verdict on the right, currencyservice first at 95%. Click to open the console." width="900"></a></p>
+<p align="center"><a href="https://epicenter.watch"><img src="media/hero.jpg" alt="The Epicenter console replaying a recorded outage: the library of held-out outages on the left, the metrics that moved around the alarm line in the middle, and the agent's flight log of tool calls with its verified verdict on the right, currencyservice first at 95%. Click to open the site." width="900"></a></p>
 <p align="center">
-  <a href="https://epicenter.watch"><img src="https://img.shields.io/badge/Replay_the_outages-epicenter.watch-d6451a?style=for-the-badge&amp;labelColor=2b2b2b" alt="Replay the recorded outages at epicenter.watch" height="36"></a>&nbsp;&nbsp;
+  <a href="https://epicenter.watch/replay/"><img src="https://img.shields.io/badge/Replay_the_outages-epicenter.watch-d6451a?style=for-the-badge&amp;labelColor=2b2b2b" alt="Replay the recorded outages at epicenter.watch" height="36"></a>&nbsp;&nbsp;
   <a href="https://youtu.be/3jAsTLdBPuw"><img src="https://img.shields.io/badge/Watch_the_3--minute_demo-YouTube-2b2b2b?style=for-the-badge&amp;logo=youtube&amp;logoColor=ff0000&amp;labelColor=2b2b2b" alt="Watch the 3-minute demo on YouTube" height="36"></a>&nbsp;&nbsp;
   <a href="https://huggingface.co/maxkempler/epicenter-glimmer-30b-rca-lora"><img src="https://img.shields.io/badge/Hugging_Face-Glimmer_30B_LoRA-2b2b2b?style=for-the-badge&amp;logo=huggingface&amp;logoColor=ffd21e&amp;labelColor=2b2b2b" alt="The fine-tuned Glimmer 30B adapter on Hugging Face" height="36"></a>
 </p>
 
 **Epicenter watches server and service telemetry, detects when it departs from normal, and sends a Meta Muse agent to find which component caused it.** The agent queries metrics, logs, traces and the call graph, and returns five ranked root causes. A deterministic verifier checks the evidence behind every cause, and the agent drafts the internal ticket note and the customer update, citing that evidence sentence by sentence.
 
-**See it: [epicenter.watch](https://epicenter.watch).** Replay any of the 468 recorded outages and watch the agent's investigation step by step, from the alarm to the verified verdict. Then read the evidence: every method's scores on the same held-out cases, each from a recorded run.
+**See it: [epicenter.watch](https://epicenter.watch).** [Replay any of the 468 recorded outages](https://epicenter.watch/replay/) and watch the agent's investigation step by step, from the alarm to the verified verdict. Then read the evidence: every method's scores on the same held-out cases, each from a recorded run.
 
 It is measured on those 468 held-out outages from the [RCAEval](https://github.com/phamquiluan/RCAEval) benchmark, against published methods re-run on the same cases. The site is static: everything it shows was recorded, so it needs no server, GPU or API key.
 
@@ -259,7 +259,7 @@ The rankers are `no-ai`, `spark-one-shot`, `spark-agent`, `spark-agent-all`, the
 **The console.** It shows the evidence tables and replays of all 468 recorded test investigations. No data download or key is needed. The public site is the static build, published to GitHub Pages by [`.github/workflows/pages.yml`](.github/workflows/pages.yml).
 
 ```bash
-python scripts/build_static.py && python -m http.server -d site 8000   # static: replay and evidence
+python scripts/build_static.py && python -m http.server -d site 8000   # static: homepage, replay and evidence
 uvicorn src.api:app                                                    # or the API server; both on http://127.0.0.1:8000
 ```
 
@@ -300,7 +300,7 @@ modal deploy scripts/finetune/modal_app.py               # vLLM: base and adapte
 | [`src/handoff.py`](src/handoff.py), [`src/integrations.py`](src/integrations.py) | Ticket and customer drafts; Alertmanager in, Slack out |
 | [`src/llm.py`](src/llm.py), [`src/chat_adapter.py`](src/chat_adapter.py), [`src/cache.py`](src/cache.py) | Model providers, the Chat Completions adapter and the record-and-replay cache |
 | [`src/lab/`](src/lab), [`lab/`](lab) | The live lab (no longer hosted): telemetry, fault injection, the incident loop and its Compose file |
-| [`src/api.py`](src/api.py), [`static/console.html`](static/console.html), [`scripts/build_static.py`](scripts/build_static.py) | The API, the single-page console and its static build |
+| [`src/api.py`](src/api.py), [`static/console.html`](static/console.html), [`static/home.html`](static/home.html), [`scripts/build_static.py`](scripts/build_static.py) | The API, the single-page console, the homepage and the static build |
 | [`scripts/`](scripts) | Downloads, evaluations, baselines, reports, replays and the fine-tune |
 | [`runs/`](runs) | Every recorded run: per-case results, model calls, baselines, live incidents |
 | [`media/`](media) | The README's chart (drawn from recorded runs by [`scripts/make_figures.py`](scripts/make_figures.py)) and console images |
