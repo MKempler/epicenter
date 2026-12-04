@@ -87,14 +87,17 @@ h2 { margin: 0 0 18px; }
 .suite header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10px; }
 .suite header b { font: 600 15px/1 var(--cond); letter-spacing: 0.04em; }
 .suite header span { font: 400 12px var(--mono); color: var(--ink-3); }
-.bar { display: grid; grid-template-columns: 104px 1fr 54px; align-items: center; gap: 10px; height: 26px; }
+.bar { display: grid; grid-template-columns: 104px 1fr 54px; align-items: center; column-gap: 10px; padding: 4px 0; }
+.bar .ci { grid-column: 2 / 4; text-align: right; font: 400 11px/1.5 var(--mono); color: var(--ink-3); font-variant-numeric: tabular-nums; }
 .bar .who { font: 500 13px/1 var(--cond); color: var(--ink-2); }
 .bar .track { height: 8px; background: var(--sunken); position: relative; }
 .bar .track i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--ink-3); }
 .bar .v { font: 500 13px var(--mono); text-align: right; color: var(--ink-2); font-variant-numeric: tabular-nums; }
 .bar.us .who, .bar.us .v { color: var(--ink); }
 .bar.us .track i { background: var(--signal); }
-.more { margin: 18px 0 0; font-size: 14px; color: var(--ink-2); }
+.note { margin: 18px 0 0; font-size: 14px; color: var(--ink-2); max-width: 62ch; }
+.note .nw { white-space: nowrap; }
+.more { margin: 12px 0 0; font-size: 14px; color: var(--ink-2); }
 
 /* how it works */
 .steps { list-style: none; margin: 0; padding: 0; display: grid; border-top: 1px solid var(--rule); }
@@ -145,11 +148,12 @@ footer a:hover { color: var(--ink); }
 
   <section>
     <h2 class="label">Results at a glance</h2>
-    <p class="lede">Top-1 accuracy: how often the true root cause is ranked first, on held-out outages from the RCAEval benchmark. Every method runs on the same cases.</p>
+    <p class="lede">Top-1 accuracy: how often the true root cause is ranked first, on held-out outages from the RCAEval benchmark. Every method runs on the same cases. Intervals are 95%, from a bootstrap over fault groups.</p>
     <div class="suites">
 <!--RESULTS-->
     </div>
-    <p class="more">Full table with confidence intervals and every other method: <a href="replay/#evidence">Evidence</a>.</p>
+    <p class="note">These scores start from the fault time RCAEval gives every method. End to end, with Epicenter's own detector choosing where to look: <!--E2E-->. N-Sigma is the strongest published baseline; BARO scores <!--BARO-->.</p>
+    <p class="more">Full table with every other method, plus top-3 and Avg@5: <a href="replay/#evidence">Evidence</a>.</p>
   </section>
 
   <section>
