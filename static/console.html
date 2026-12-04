@@ -70,7 +70,9 @@ button, select, input, textarea { font: inherit; color: inherit; }
   .statusline { display: none; }
 }
 @media (max-width: 700px) {
-  /* five items and the toggle share a 390 px row: GitHub and Model become icons */
+  /* five items and the toggle share a 390 px row: GitHub and Model become icons,
+     and the wordmark cell takes the spare width so no empty cell sits before Replay */
+  .mast { grid-template-columns: 1fr auto; }
   .brand { padding: 0 12px; gap: 8px; }
   .brand b { font-size: 13px; }
   .mast nav a, .mast nav button { padding: 0 10px; font-size: 11px; letter-spacing: 0.04em; }
